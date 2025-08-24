@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Authentication Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #ccc; border-radius: 5px; }
+        .form-group { margin: 10px 0; }
+        label { display: block; margin-bottom: 5px; }
+        input { padding: 8px; width: 300px; border: 1px solid #ccc; border-radius: 3px; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        .result { margin-top: 10px; padding: 10px; border-radius: 3px; }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+    </style>
+</head>
+<body>
+    <h1>Authentication System Test</h1>
+    
+    <div class="test-section">
+        <h2>Test Admin Login</h2>
+        <form id="adminLoginForm">
+            <div class="form-group">
+                <label>Email:</label>
+                <input type="email" name="email" value="admin33@gmail.com" required>
+            </div>
+            <div class="form-group">
+                <label>Password:</label>
+                <input type="password" name="password" value="admin@123" required>
+            </div>
+            <button type="submit">Test Admin Login</button>
+        </form>
+        <div id="adminResult"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test User Registration</h2>
+        <form id="userRegForm">
+            <div class="form-group">
+                <label>Name:</label>
+                <input type="text" name="name" value="Test User" required>
+            </div>
+            <div class="form-group">
+                <label>Email:</label>
+                <input type="email" name="email" id="regEmail" required>
+            </div>
+            <div class="form-group">
+                <label>Phone:</label>
+                <input type="text" name="phone" value="03123456" required>
+            </div>
+            <div class="form-group">
+                <label>License Plate:</label>
+                <input type="text" name="licensePlate" id="regLicense" required>
+            </div>
+            <div class="form-group">
+                <label>Password:</label>
+                <input type="password" name="password" value="testpass123" required>
+            </div>
+            <div class="form-group">
+                <label>Confirm Password:</label>
+                <input type="password" name="confirmPassword" value="testpass123" required>
+            </div>
+            <button type="submit">Test User Registration</button>
+        </form>
+        <div id="regResult"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>Test User Login</h2>
+        <form id="userLoginForm">
+            <div class="form-group">
+                <label>Email:</label>
+                <input type="email" name="email" id="loginEmail" required>
+            </div>
+            <div class="form-group">
+                <label>Password:</label>
+                <input type="password" name="password" value="testpass123" required>
+            </div>
+            <button type="submit">Test User Login</button>
+        </form>
+        <div id="userLoginResult"></div>
+    </div>
+
+    <script>
+        // Generate unique email and license plate for testing
+        document.getElementById('regEmail').value = 'test' + Date.now() + '@example.com';
+        document.getElementById('regLicense').value = Math.floor(Math.random() * 900000) + 100000;
+
+        // Admin Login Test
+        document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const resultDiv = document.getElementById('adminResult');
+            
+            try {
+                const response = await fetch('../php/login.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `<div class="result success">✅ ${data.message}</div>`;
+                    resultDiv.innerHTML += `<div class="result success">User: ${JSON.stringify(data.user)}</div>`;
+                } else {
+                    resultDiv.innerHTML = `<div class="result error">❌ ${data.message}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result error">❌ Error: ${error.message}</div>`;
+            }
+        });
+
+        // User Registration Test
+        document.getElementById('userRegForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const resultDiv = document.getElementById('regResult');
+            
+            try {
+                const response = await fetch('../php/register.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `<div class="result success">✅ ${data.message}</div>`;
+                    resultDiv.innerHTML += `<div class="result success">User: ${JSON.stringify(data.user)}</div>`;
+                    
+                    // Update login form with the registered email
+                    document.getElementById('loginEmail').value = formData.get('email');
+                } else {
+                    resultDiv.innerHTML = `<div class="result error">❌ ${data.message}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result error">❌ Error: ${error.message}</div>`;
+            }
+        });
+
+        // User Login Test
+        document.getElementById('userLoginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const resultDiv = document.getElementById('userLoginResult');
+            
+            try {
+                const response = await fetch('../php/login.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    resultDiv.innerHTML = `<div class="result success">✅ ${data.message}</div>`;
+                    resultDiv.innerHTML += `<div class="result success">User: ${JSON.stringify(data.user)}</div>`;
+                } else {
+                    resultDiv.innerHTML = `<div class="result error">❌ ${data.message}</div>`;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="result error">❌ Error: ${error.message}</div>`;
+            }
+        });
+    </script>
+</body>
+</html>
+

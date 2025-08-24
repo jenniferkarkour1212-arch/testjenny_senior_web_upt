@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reserve Your Spot - ParkSpace Lebanon</title>
+    <link rel="stylesheet" href="../assets/css/reservation.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="floating-element" style="left: 20%; top: 30%; font-size: 35px; animation-delay: 2s;">🚗</div>
+        <div class="floating-element" style="left: 70%; top: 60%; font-size: 30px; animation-delay: 5s;">🅿️</div>
+        <div class="floating-element" style="left: 50%; top: 80%; font-size: 40px; animation-delay: 8s;">🏢</div>
+        <div class="floating-element" style="left: 80%; top: 20%; font-size: 32px; animation-delay: 12s;">🚙</div>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo">🚗</div>
+                <div class="logo-text">ParkSpace Lebanon</div>
+            </div>
+            <a href="parking.html" class="back-to-parking">
+                <span>←</span>
+                <span>Back to Search</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <h1 class="page-title">Select Your Parking Spot</h1>
+        
+        <!-- ESP32 Connection Status -->
+        <div class="esp32-status" id="esp32Status">
+            <div class="status-indicator">
+                <span class="status-dot" id="statusDot"></span>
+                <span class="status-text" id="statusText">Connecting to sensors...</span>
+            </div>
+            <button class="refresh-btn" onclick="initializeESP32Connection()" id="refreshBtn">
+                🔄 Refresh Connection
+            </button>
+        </div>
+        
+        <div class="parking-info" id="parking-info">
+            <strong id="facility-name">Premium Downtown Parking</strong> • <span id="facility-location">Beirut Central District</span>
+        </div>
+
+        <!-- Connection Status and Controls -->
+        <div class="connection-status" style="margin-bottom: 20px; text-align: center;">
+            <div class="status-indicator" id="connection-status">
+                <span class="status-dot" id="status-dot"></span>
+                <span class="status-text" id="status-text">Connecting to sensors...</span>
+            </div>
+            <button class="refresh-btn" onclick="manualRefresh()" id="refresh-btn" style="display: none;">
+                🔄 Refresh Sensors
+            </button>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color available"></div>
+                <span>Available</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color occupied"></div>
+                <span>Occupied</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color reserved"></div>
+                <span>Reserved</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color selected"></div>
+                <span>Your Selection</span>
+            </div>
+        </div>
+
+        <!-- Parking Layout -->
+        <div class="parking-layout">
+            <h3 class="layout-title">Choose Your Preferred Spot</h3>
+            
+            <div class="parking-container">
+                <!-- Entrance -->
+                <div class="entrance-area">
+                    <span>MAIN ENTRANCE & EXIT</span>
+                </div>
+                
+                <!-- Parking Complex with Road -->
+                <div class="parking-complex">
+                    <!-- Left Side Parking -->
+                    <div class="parking-side">
+                        <div class="side-label">🅿️ ZONE A</div>
+                        <div id="left-spots"></div>
+                    </div>
+                    
+                    <!-- Central Road -->
+                    <div class="central-road">
+                        <div class="road-label">MAIN ROAD</div>
+                    </div>
+                    
+                    <!-- Right Side Parking -->
+                    <div class="parking-side">
+                        <div class="side-label">🅿️ ZONE B</div>
+                        <div id="right-spots"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Time Remaining Card (shown when user has active reservation) -->
+        <div class="time-remaining-card" id="time-remaining-card" style="display: none;">
+            <div class="time-remaining-title">⏰ Time Remaining</div>
+            <div class="time-remaining-value" id="time-remaining-display">--:--</div>
+            <div class="time-remaining-subtitle" id="time-remaining-subtitle">to complete your booking</div>
+            <div class="time-remaining-progress">
+                <div class="time-remaining-fill" id="time-remaining-fill" style="width: 100%;"></div>
+            </div>
+        </div>
+
+        <!-- Selection Info -->
+        <div class="selection-info" id="selection-info">
+            <div class="selection-details">
+                <div class="detail-group">
+                    <span class="detail-label">Selected Spot</span>
+                    <span class="detail-value" id="selected-spot">-</span>
+                </div>
+                <div class="detail-group">
+                    <span class="detail-label">Distance</span>
+                    <span class="detail-value" id="spot-distance">-</span>
+                </div>
+                <div class="detail-group">
+                    <span class="detail-label">Spot Type</span>
+                    <span class="detail-value" id="spot-type">-</span>
+                </div>
+                <div class="detail-group">
+                    <span class="detail-label">Rate/Hour</span>
+                    <span class="detail-value" id="spot-price">-</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reservation Form -->
+        <div class="reservation-form" id="reservation-form" style="display: none;">
+            <h3 class="form-title">Complete Your Reservation</h3>
+            
+            <div class="form-grid">
+                <div class="form-group">
+                    <label class="form-label">Full Name *</label>
+                    <input type="text" class="form-input" id="customer-name" placeholder="Enter your full name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Phone Number *</label>
+                    <input type="tel" class="form-input" id="customer-phone" placeholder="+961 XX XXX XXX" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Vehicle Plate Number *</label>
+                    <input type="text" class="form-input" id="vehicle-plate" placeholder="e.g., 123456" required>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Vehicle Type</label>
+                    <select class="form-select" id="vehicle-type">
+                        <option value="sedan">Sedan</option>
+                        <option value="suv">SUV</option>
+                        <option value="hatchback">Hatchback</option>
+                        <option value="truck">Truck</option>
+                        <option value="motorcycle">Motorcycle</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Duration (Hours) *</label>
+                    <select class="form-select" id="parking-duration">
+                        <option value="1">1 Hour</option>
+                        <option value="2" selected>2 Hours</option>
+                        <option value="3">3 Hours</option>
+                        <option value="4">4 Hours</option>
+                        <option value="6">6 Hours</option>
+                        <option value="8">8 Hours</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Time to Arrive (Minutes) *</label>
+                    <select class="form-select" id="arrival-duration">
+                        <option value="5">5 minutes</option>
+                        <option value="10" selected>10 minutes</option>
+                        <option value="15">15 minutes</option>
+                        <option value="20">20 minutes</option>
+                        <option value="30">30 minutes</option>
+                        <option value="45">45 minutes</option>
+                        <option value="60">1 hour</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Arrival Time</label>
+                    <input type="datetime-local" class="form-input" id="arrival-time" required>
+                </div>
+            </div>
+
+            <!-- Cost Summary -->
+            <div class="cost-summary">
+                <h4 class="cost-title">Cost Breakdown</h4>
+                <div class="cost-breakdown">
+                    <span>Hourly Rate:</span>
+                    <span id="base-rate">$8.00</span>
+                </div>
+                <div class="cost-breakdown">
+                    <span>Duration:</span>
+                    <span id="duration-display">2 hours</span>
+                </div>
+                <div class="cost-breakdown">
+                    <span>Subtotal:</span>
+                    <span id="subtotal">$16.00</span>
+                </div>
+                <div class="cost-breakdown">
+                    <span>Service Fee:</span>
+                    <span id="service-fee">$1.00</span>
+                </div>
+                <div class="cost-breakdown total">
+                    <span>Total Amount:</span>
+                    <span id="total-amount">$17.00</span>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button class="btn btn-secondary" onclick="clearSelection()">
+                    <span>🔄</span>
+                    <span>Choose Different Spot</span>
+                </button>
+                <button class="btn btn-cancel" id="cancel-reservation-btn" onclick="cancelReservation()" style="display: none;">
+                    <span>❌</span>
+                    <span>Cancel Reservation</span>
+                </button>
+                <button class="btn btn-primary" id="confirm-btn" onclick="confirmReservation()">
+                    <span>✓</span>
+                    <span>Confirm Reservation</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal" id="success-modal">
+        <div class="modal-content">
+            <div class="modal-icon">🎉</div>
+            <h3 class="modal-title">Reservation Confirmed!</h3>
+            <div class="modal-text" id="confirmation-details">
+                Your parking spot has been successfully reserved.
+            </div>
+            <button class="modal-close" onclick="closeModal()">Continue</button>
+        </div>
+    </div>
+
+    <script src="../assets/js/reservation.js"></script>
+</body>
+</html>

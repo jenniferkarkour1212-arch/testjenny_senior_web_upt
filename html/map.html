@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ParkSpace Map - Find Parking Near You</title>
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css" />
+    
+    <!-- Leaflet JavaScript -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+    
+    <link rel="stylesheet" href="../assets/css/map.css">
+
+        
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <div class="logo">🚗</div>
+                <div class="logo-text">ParkSpace Lebanon</div>
+            </div>
+            <div class="nav-buttons">
+                <a href="#" class="nav-btn active">
+                    <span>🗺️</span>
+                    <span>Map</span>
+                </a>
+                <a href="parking.html" class="nav-btn">
+                    <span>🅿️</span>
+                    <span>Browse</span>
+                </a>
+                <a href="reservation.html" class="nav-btn">
+                    <span>📋</span>
+                    <span>My Bookings</span>
+                </a>
+                <a href="login.html" class="nav-btn" onclick="logout()">
+                    <span>🚪</span>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Search Panel -->
+        <div class="search-panel" id="searchPanel">
+            <div class="panel-header">
+                <h2 class="panel-title">Find Parking</h2>
+                
+                <!-- Search Type Toggle -->
+                <div class="search-toggle">
+                    <button class="toggle-option active" id="destinationToggle" onclick="setSearchMode('destination')">
+                        📍 Find by Destination
+                    </button>
+                    <button class="toggle-option" id="parkingToggle" onclick="setSearchMode('parking')">
+                        🅿️ Find by Parking Name
+                    </button>
+                </div>
+                
+                <!-- Search Box -->
+                <div class="search-box">
+                    <input type="text" class="search-input" id="searchInput" 
+                           placeholder="Where are you going? (e.g., LIU Beirut)"
+                           oninput="handleSearchInput()"
+                           onfocus="showSuggestions()"
+                           onblur="hideSuggestions()">
+                    <button class="search-btn" onclick="performSearch()">🔍</button>
+                    
+                    <!-- Search Suggestions Dropdown -->
+                    <div class="search-suggestions" id="searchSuggestions"></div>
+                </div>
+                
+                <!-- Current Location Button -->
+                <button class="current-location-btn" onclick="useCurrentLocation()">
+                    <span>📍</span>
+                    <span>Use My Current Location</span>
+                </button>
+            </div>
+
+            <!-- Filters -->
+            <div class="filter-section">
+                <h3 class="filter-title">Parking Type</h3>
+                <div class="filter-options">
+                    <div class="filter-chip active" data-type="all">All</div>
+                    <div class="filter-chip" data-type="street">Street</div>
+                    <div class="filter-chip" data-type="garage">Garage</div>
+                    <div class="filter-chip" data-type="valet">Valet</div>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3 class="filter-title">Distance</h3>
+                <div class="filter-options">
+                    <div class="filter-chip active" data-distance="1">< 1 km</div>
+                    <div class="filter-chip" data-distance="3">< 3 km</div>
+                    <div class="filter-chip" data-distance="5">< 5 km</div>
+                    <div class="filter-chip" data-distance="10">< 10 km</div>
+                </div>
+            </div>
+
+            <!-- Parking Results -->
+            <div class="parking-results">
+                <div class="results-header">
+                    <span class="results-count" id="resultsCount">0 parking spots found</span>
+                    <select class="sort-dropdown" id="sortBy">
+                        <option value="distance">Nearest First</option>
+                        <option value="price">Lowest Price</option>
+                        <option value="availability">Available First</option>
+                    </select>
+                </div>
+                
+                <div id="parkingList">
+                    <!-- Parking cards will be dynamically added here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Toggle Panel Button -->
+        <button class="toggle-panel-btn" id="togglePanelBtn" onclick="togglePanel()">
+            <span id="toggleIcon">◀</span>
+        </button>
+
+        <!-- Map Container -->
+        <div class="map-container">
+            <div id="map"></div>
+            
+            <!-- Map Controls -->
+            <div class="map-controls">
+                <button class="map-control-btn" onclick="zoomIn()">➕</button>
+                <button class="map-control-btn" onclick="zoomOut()">➖</button>
+                <button class="map-control-btn" onclick="centerToUser()">🎯</button>
+                <button class="map-control-btn" onclick="toggleMapType()">🗺️</button>
+            </div>
+            
+            <!-- Loading Overlay -->
+            <div class="loading-overlay" id="loadingOverlay">
+                <div class="loading-spinner"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../assets/js/map.js"></script>
+</body>
+</html>

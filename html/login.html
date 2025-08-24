@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ParkSpace - Premium Parking System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            position: relative;
+        }
+
+        /* Animated Background Elements */
+        .bg-animation {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+        }
+
+        /* Cars */
+        .floating-car {
+            position: absolute;
+            width: 60px;
+            height: 30px;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border-radius: 15px 15px 5px 5px;
+            animation: floatHorizontal 20s infinite linear;
+            opacity: 0.15;
+        }
+
+        .floating-car:before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 10px;
+            width: 15px;
+            height: 10px;
+            background: rgba(255,255,255,0.4);
+            border-radius: 2px;
+        }
+
+        .floating-car:after {
+            content: '';
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            width: 15px;
+            height: 10px;
+            background: rgba(255,255,255,0.4);
+            border-radius: 2px;
+        }
+
+        /* Animations */
+        @keyframes floatHorizontal {
+            0% { transform: translateX(-150px); }
+            100% { transform: translateX(calc(100vw + 150px)); }
+        }
+
+        /* Vehicle positioning */
+        .floating-car:nth-child(1) { top: 15%; animation-delay: 0s; animation-duration: 25s; }
+        .floating-car:nth-child(2) { top: 45%; animation-delay: -5s; animation-duration: 30s; }
+        .floating-car:nth-child(3) { top: 75%; animation-delay: -10s; animation-duration: 35s; }
+        .floating-car:nth-child(4) { top: 85%; animation-delay: -15s; animation-duration: 20s; }
+
+        /* Main Container */
+        .container {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            padding: 20px;
+        }
+
+        .auth-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2);
+            width: 450px;
+            padding: 30px 40px;
+            transform: translateY(50px);
+            opacity: 0;
+            animation: cardAppear 1s ease-out 0.5s forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            transform: rotate(45deg);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes cardAppear {
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+        }
+
+        .logo-section {
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .logo {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4, #45b7d1);
+            border-radius: 20px;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            color: white;
+            font-weight: bold;
+            animation: logoSpin 4s ease-in-out infinite;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        @keyframes logoSpin {
+            0%, 100% { transform: rotateY(0deg) scale(1); }
+            50% { transform: rotateY(180deg) scale(1.1); }
+        }
+
+        .app-title {
+            color: white;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 5px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .app-subtitle {
+            color: rgba(255,255,255,0.8);
+            font-size: 14px;
+            font-weight: 300;
+        }
+
+        .form-container {
+            position: relative;
+        }
+
+        .form-tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 12px;
+            padding: 2px;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: transparent;
+            color: rgba(255,255,255,0.7);
+            font-size: 14px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .tab-button.active {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .tab-button:hover {
+            background: rgba(255,255,255,0.15);
+        }
+
+        .form-section {
+            display: none;
+            animation: formSlide 0.5s ease-out;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        @keyframes formSlide {
+            from {
+                transform: translateX(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px 20px;
+            border: none;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            padding-right: 50px; /* Space for validation icon */
+        }
+
+        .form-group input:focus {
+            outline: none;
+            background: rgba(255,255,255,0.2);
+            border-color: rgba(255,255,255,0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .form-group input::placeholder {
+            color: rgba(255,255,255,0.6);
+        }
+
+        .form-group label {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            color: rgba(255,255,255,0.6);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+
+        .form-group input:focus + label,
+        .form-group input:not(:placeholder-shown) + label {
+            transform: translateY(-35px) scale(0.85);
+            color: white;
+        }
+
+        /* Format hints */
+        .format-hint {
+            position: absolute;
+            top: -25px;
+            left: 20px;
+            color: rgba(255,255,255,0.7);
+            font-size: 11px;
+            font-style: italic;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .form-group input:focus ~ .format-hint {
+            opacity: 1;
+        }
+
+        /* Validation icons */
+        .validation-icon {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .validation-icon.valid {
+            background: #2ed573;
+            color: white;
+            opacity: 1;
+        }
+
+        .validation-icon.invalid {
+            background: #e74c3c;
+            color: white;
+            opacity: 1;
+        }
+
+        .validation-icon.valid::after {
+            content: '✓';
+        }
+
+        .validation-icon.invalid::after {
+            content: '✗';
+        }
+
+        /* Error messages */
+        .error-message {
+            background: rgba(231, 76, 60, 0.2);
+            border: 1px solid #e74c3c;
+            color: #e74c3c;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 14px;
+            animation: errorSlide 0.3s ease-out;
+        }
+
+        .success-message {
+            background: rgba(46, 213, 115, 0.2);
+            border: 1px solid #2ed573;
+            color: #2ed573;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 14px;
+            animation: errorSlide 0.3s ease-out;
+        }
+
+        @keyframes errorSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #ff6b6b, #4ecdc4);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: all 0.5s;
+        }
+
+        .submit-btn:hover::before {
+            left: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn:disabled {
+            background: rgba(255,255,255,0.3);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 20px 0;
+            color: rgba(255,255,255,0.6);
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(255,255,255,0.2);
+        }
+
+        .divider span {
+            padding: 0 15px;
+            font-size: 14px;
+        }
+
+        .social-login {
+            display: flex;
+            gap: 15px;
+        }
+
+        .social-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .social-btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        .forgot-password {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .forgot-password a {
+            color: rgba(255,255,255,0.8);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+
+        .forgot-password a:hover {
+            color: white;
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .form-section {
+            min-height: 450px;
+        }
+
+        .form-section.active {
+            display: block;
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 480px) {
+            .auth-card {
+                width: 100%;
+                margin: 0 20px;
+                padding: 30px 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-animation">
+        <div class="floating-car"></div>
+        <div class="floating-car"></div>
+        <div class="floating-car"></div>
+        <div class="floating-car"></div>
+    </div>
+
+    <div class="container">
+        <div class="auth-card">
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Processing...</p>
+            </div>
+            
+            <div class="logo-section">
+                <div class="logo">🚗</div>
+                <h1 class="app-title">ParkSpace</h1>
+                <p class="app-subtitle">Premium Parking Management</p>
+            </div>
+
+            <div class="form-container">
+                <div class="form-tabs">
+                    <button class="tab-button active" onclick="switchTab('login')">Login</button>
+                    <button class="tab-button" onclick="switchTab('register')">Register</button>
+                </div>
+
+                <!-- Login Form -->
+                <div class="form-section active" id="login-form">
+                    <form onsubmit="handleLogin(event)">
+                        <div class="form-group">
+                            <input type="email" name="email" placeholder=" " required>
+                            <label>Email Address</label>
+                            <div class="format-hint">Format: user@example.com</div>
+                            <div class="validation-icon"></div>
+                        </div>
+                        <div class="form-group">
+                            <input type="password" name="password" placeholder=" " required>
+                            <label>Password</label>
+                            <div class="validation-icon"></div>
+                        </div>
+                        <button type="submit" class="submit-btn">
+                            Sign In to Your Account
+                        </button>
+                    </form>
+                    
+                    <div class="divider">
+                        <span>or continue with</span>
+                    </div>
+                    
+                    <div class="social-login">
+                        <button class="social-btn" onclick="socialLogin('google')">
+                            <span>🔍</span> Google
+                        </button>
+                        <button class="social-btn" onclick="socialLogin('facebook')">
+                            <span>📘</span> Facebook
+                        </button>
+                    </div>
+                    
+                    <div class="forgot-password">
+                        <a href="#" onclick="forgotPassword()">Forgot your password?</a>
+                    </div>
+
+                    <div class="forgot-password" style="margin-top: 10px;">
+                        <a href="#" onclick="checkRegistrationStatus()" style="color: rgba(255,255,255,0.6);">Check if you're registered</a>
+                    </div>
+
+                    <div class="forgot-password" style="margin-top: 14px;">
+                        <a href="welcome.html" style="display:inline-block;padding:10px 14px;border-radius:10px;background:rgba(255,255,255,0.15);color:#fff;text-decoration:none;">
+                            ← Back to Welcome Page
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Register Form -->
+                <div class="form-section" id="register-form">
+                    <form onsubmit="handleRegister(event)">
+                        <div class="form-group">
+                            <input type="text" name="name" placeholder=" " required minlength="2">
+                            <label>Full Name</label>
+                            <div class="format-hint">Minimum 2 characters</div>
+                            <div class="validation-icon"></div>
+                        </div>
+                        <div class="form-group">
+                            <input type="email" name="email" placeholder=" " required>
+                            <label>Email Address</label>
+                            <div class="format-hint">Format: user@example.com</div>
+                            <div class="validation-icon"></div>
+                        </div>
+                        <div class="form-group">
+                            <input type="tel" name="phone" placeholder=" " required>
+                            <label>Phone Number (Lebanese)</label>
+                            <div class="format-hint">Format: +961 70 123 456 or 03 123 456</div>
+                            <div class="validation-icon"></div>
+                        </div>
+                        <div class="form-group">
+                            <input type="text" name="licensePlate" placeholder=" " required>
+                            <label>Vehicle License Plate</label>
+                            <div class="format-hint">Format: 1-6 digits only (e.g., 123456)</div>
+                            <div class="validation-icon"></div>
+                        </div>
+                        <div class="form-group">
+                            <input type="password" name="password" placeholder=" " required minlength="6">
+                            <label>Password</label>
+                            <div class="format-hint">Minimum 6 characters</div>
+                            <div class="validation-icon"></div>
+                        </div>
+                        <div class="form-group">
+                            <input type="password" name="confirmPassword" placeholder=" " required minlength="6">
+                            <label>Confirm Password</label>
+                            <div class="format-hint">Must match password</div>
+                            <div class="password-match-hint" style="display:none; color: rgba(255,255,255,0.7); font-size: 11px; margin-top: 5px;"></div>
+                            <div class="validation-icon"></div>
+                        </div>
+                        <button type="submit" class="submit-btn" id="register-btn" disabled>
+                            Create Your Account
+                        </button>
+                    </form>
+                    
+                    <div class="divider">
+                        <span>or continue with</span>
+                    </div>
+                    
+                    <div class="social-login">
+                        <button class="social-btn" onclick="socialLogin('google')">
+                            <span>🔍</span> Google
+                        </button>
+                        <button class="social-btn" onclick="socialLogin('facebook')">
+                            <span>📘</span> Facebook
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // User data storage
+        let users = JSON.parse(localStorage.getItem('parkspace_users') || '[]');
+        let currentUser = JSON.parse(localStorage.getItem('parkspace_current_user') || 'null');
+
+        // Check if user is already logged in
+        if (currentUser) {
+            window.location.href = 'parking.html';
+        }
+
+        // Switch between login and register tabs
+        function switchTab(tab) {
+            // Update tab buttons
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Update form sections
+            document.querySelectorAll('.form-section').forEach(section => section.classList.remove('active'));
+            document.getElementById(tab + '-form').classList.add('active');
+
+            // Clear any previous error messages
+            clearErrors();
+            
+            // Reset validation states
+            resetValidationStates();
+        }
+
+        // Validation functions
+        function validateEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        function validatePhone(phone) {
+            const phoneRegex = /^(\+961|961|0)?[0-9]{8}$/;
+            return phoneRegex.test(phone.replace(/\s/g, ''));
+        }
+
+        function validateLicensePlate(plate) {
+            const plateRegex = /^[0-9]{1,6}$/;
+            return plateRegex.test(plate.replace(/\s/g, ''));
+        }
+
+        function validatePassword(password) {
+            return password.length >= 6;
+        }
+
+        function validateName(name) {
+            return name.length >= 2;
+        }
+
+        // Real-time validation
+        function setupRealTimeValidation() {
+            const inputs = document.querySelectorAll('input');
+            
+            inputs.forEach(input => {
+                input.addEventListener('input', function() {
+                    validateField(this);
+                    
+                    // If password field changes, also validate confirm password
+                    if (this.name === 'password') {
+                        const confirmPasswordField = document.querySelector('input[name="confirmPassword"]');
+                        if (confirmPasswordField && confirmPasswordField.value.length > 0) {
+                            validateField(confirmPasswordField);
+                        }
+                    }
+                    
+                    // Show password match hint for confirm password field
+                    if (this.name === 'confirmPassword') {
+                        const passwordField = document.querySelector('input[name="password"]');
+                        const hintElement = this.parentElement.querySelector('.password-match-hint');
+                        
+                        if (passwordField.value.length > 0) {
+                            hintElement.style.display = 'block';
+                            if (this.value === passwordField.value) {
+                                hintElement.textContent = '✅ Passwords match!';
+                                hintElement.style.color = '#2ed573';
+                            } else if (this.value.length > 0) {
+                                hintElement.textContent = '❌ Passwords do not match';
+                                hintElement.style.color = '#e74c3c';
+                            } else {
+                                hintElement.textContent = 'Type the same password again';
+                                hintElement.style.color = 'rgba(255,255,255,0.7)';
+                            }
+                        } else {
+                            hintElement.style.display = 'none';
+                        }
+                    }
+                    
+                    updateRegisterButton();
+                });
+                
+                input.addEventListener('blur', function() {
+                    validateField(this);
+                    updateRegisterButton();
+                });
+            });
+        }
+
+        function validateField(input) {
+            const fieldName = input.name;
+            const value = input.value.trim();
+            const validationIcon = input.parentElement.querySelector('.validation-icon');
+            
+            let isValid = false;
+            
+            switch(fieldName) {
+                case 'name':
+                    isValid = validateName(value);
+                    break;
+                case 'email':
+                    isValid = validateEmail(value);
+                    break;
+                case 'phone':
+                    isValid = validatePhone(value);
+                    break;
+                case 'licensePlate':
+                    isValid = validateLicensePlate(value);
+                    break;
+                case 'password':
+                    isValid = validatePassword(value);
+                    break;
+                case 'confirmPassword':
+                    const password = document.querySelector('input[name="password"]').value;
+                    isValid = value === password && value.length > 0;
+                    console.log('Confirm password validation:', {
+                        confirmPassword: value,
+                        password: password,
+                        isValid: isValid,
+                        match: value === password,
+                        hasValue: value.length > 0
+                    });
+                    break;
+            }
+            
+            // Update validation icon
+            validationIcon.className = 'validation-icon';
+            if (value.length > 0) {
+                if (isValid) {
+                    validationIcon.classList.add('valid');
+                } else {
+                    validationIcon.classList.add('invalid');
+                }
+            }
+            
+            return isValid;
+        }
+
+        function updateRegisterButton() {
+            const registerBtn = document.getElementById('register-btn');
+            const inputs = document.querySelectorAll('#register-form input');
+            
+            let allValid = true;
+            inputs.forEach(input => {
+                if (!validateField(input)) {
+                    allValid = false;
+                }
+            });
+            
+            registerBtn.disabled = !allValid;
+        }
+
+        function resetValidationStates() {
+            const validationIcons = document.querySelectorAll('.validation-icon');
+            validationIcons.forEach(icon => {
+                icon.className = 'validation-icon';
+            });
+            
+            // Clear password match hints
+            const passwordHints = document.querySelectorAll('.password-match-hint');
+            passwordHints.forEach(hint => {
+                hint.style.display = 'none';
+                hint.textContent = '';
+            });
+            
+            const registerBtn = document.getElementById('register-btn');
+            if (registerBtn) {
+                registerBtn.disabled = true;
+            }
+        }
+
+        // Show error message
+        function showError(message) {
+            const existingError = document.querySelector('.error-message');
+            if (existingError) {
+                existingError.remove();
+            }
+
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-message';
+            errorDiv.textContent = message;
+
+            const activeForm = document.querySelector('.form-section.active form');
+            activeForm.insertBefore(errorDiv, activeForm.firstChild);
+
+            setTimeout(() => {
+                if (errorDiv.parentNode) {
+                    errorDiv.remove();
+                }
+            }, 5000);
+        }
+
+        // Show success message
+        function showSuccess(message) {
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success-message';
+            successDiv.textContent = message;
+
+            const activeForm = document.querySelector('.form-section.active form');
+            activeForm.insertBefore(successDiv, activeForm.firstChild);
+
+            setTimeout(() => {
+                if (successDiv.parentNode) {
+                    successDiv.remove();
+                }
+            }, 3000);
+        }
+
+        // Clear error messages
+        function clearErrors() {
+            const errors = document.querySelectorAll('.error-message, .success-message');
+            errors.forEach(error => error.remove());
+        }
+
+        // Check registration status
+        function checkRegistrationStatus() {
+            const email = prompt('Enter your email to check if you are registered:');
+            if (email) {
+                if (!validateEmail(email)) {
+                    alert('Please enter a valid email address');
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append('email', email);
+
+                fetch('../php/check_user.php', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const user = data.user;
+                        const regDate = new Date(user.registration_date).toLocaleDateString();
+                        alert(`Yes, you are registered with ParkSpace Lebanon!\n\nName: ${user.name}\nEmail: ${user.email}\nRegistration Date: ${regDate}\n\nYou can now login with your credentials.`);
+                    } else {
+                        alert('No account found with this email address. Please register first.');
+                    }
+                })
+                .catch(error => {
+                    alert('Error checking registration status. Please try again.');
+                    console.error('Error:', error);
+                });
+            }
+        }
+
+        // Handle login form submission
+        function handleLogin(event) {
+            event.preventDefault();
+            clearErrors();
+            
+            const form = event.target;
+            const formData = new FormData(form);
+            
+            const email = formData.get('email');
+            const password = formData.get('password');
+
+            if (!email || !password) {
+                showError('Please fill in all fields');
+                return;
+            }
+
+            if (!validateEmail(email)) {
+                showError('Please enter a valid email address');
+                return;
+            }
+
+            showLoading();
+
+            // Send to PHP backend
+                            fetch('../php/login.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                
+                if (data.success) {
+                    showSuccess('Login successful! Redirecting to dashboard...');
+                    
+                    // Store current user in localStorage for frontend use
+                    localStorage.setItem('parkspace_current_user', JSON.stringify(data.user));
+                    
+                    setTimeout(() => {
+                        window.location.href = 'parking.html';
+                        if (data.user.is_admin) {
+                            alert('Welcome Administrator! You are now logged in to ParkSpace Lebanon.');
+                        } else {
+                            alert(`Welcome back, ${data.user.name}! You are now logged in to ParkSpace Lebanon.`);
+                        }
+                    }, 1500);
+                } else {
+                    showError(data.message);
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                showError('Login failed. Please try again.');
+                console.error('Error:', error);
+            });
+        }
+
+        // Handle register form submission
+        function handleRegister(event) {
+            event.preventDefault();
+            clearErrors();
+
+            const form = event.target;
+            const formData = new FormData(form);
+            
+            const name = formData.get('name');
+            const email = formData.get('email');
+            const phone = formData.get('phone');
+            const licensePlate = formData.get('licensePlate');
+            const password = formData.get('password');
+            const confirmPassword = formData.get('confirmPassword');
+
+            // Validation
+            if (!name || !email || !phone || !licensePlate || !password || !confirmPassword) {
+                showError('Please fill in all fields');
+                return;
+            }
+
+            if (!validateName(name)) {
+                showError('Name must be at least 2 characters long');
+                return;
+            }
+
+            if (!validateEmail(email)) {
+                showError('Please enter a valid email address');
+                return;
+            }
+
+            if (!validatePhone(phone)) {
+                showError('Please enter a valid Lebanese phone number');
+                return;
+            }
+
+            if (!validateLicensePlate(licensePlate)) {
+                showError('Please enter a valid license plate number');
+                return;
+            }
+
+            if (!validatePassword(password)) {
+                showError('Password must be at least 6 characters long');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showError('Passwords do not match!');
+                return;
+            }
+
+            showLoading();
+
+            // Send to PHP backend
+                            fetch('../php/register.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                hideLoading();
+                
+                if (data.success) {
+                    showSuccess('Registration successful! You can now login with your credentials.');
+                    form.reset();
+                    resetValidationStates();
+                    
+                    setTimeout(() => {
+                        document.querySelector('.tab-button').click(); // Switch to login tab
+                    }, 2000);
+                    
+                    alert(`Welcome to ParkSpace Lebanon, ${name}!\n\nYour account has been created successfully.\nYou can now login with your email: ${email}`);
+                } else {
+                    showError(data.message);
+                }
+            })
+            .catch(error => {
+                hideLoading();
+                showError('Registration failed. Please try again.');
+                console.error('Error:', error);
+            });
+        }
+
+        // Social login handlers
+        function socialLogin(provider) {
+            showLoading();
+            setTimeout(() => {
+                hideLoading();
+                // For demo purposes, create a demo social login
+                const demoUser = {
+                    id: 'social_' + Date.now(),
+                    name: `${provider.charAt(0).toUpperCase() + provider.slice(1)} User`,
+                    email: `user@${provider}.com`,
+                    phone: '03123456',
+                    licensePlate: '123456',
+                    loginTime: new Date().toISOString()
+                };
+
+                currentUser = demoUser;
+                localStorage.setItem('parkspace_current_user', JSON.stringify(demoUser));
+
+                alert(`${provider.charAt(0).toUpperCase() + provider.slice(1)} login successful! Welcome to ParkSpace Lebanon.`);
+                window.location.href = 'parking.html';
+            }, 1500);
+        }
+
+        // Forgot password handler
+        function forgotPassword() {
+            const email = prompt('Please enter your email address:');
+            if (email) {
+                if (!validateEmail(email)) {
+                    alert('Please enter a valid email address');
+                    return;
+                }
+
+                const user = userExists(email);
+                if (!user) {
+                    alert('No account found with this email address');
+                    return;
+                }
+
+                alert(`Password reset instructions have been sent to ${email}\n\nFor demo purposes, your current password is: ${user.password}`);
+            }
+        }
+
+        // Check if user exists
+        function userExists(email) {
+            return users.find(user => user.email.toLowerCase() === email.toLowerCase());
+        }
+
+        // Show/hide loading animation
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+            document.querySelector('.form-container').style.opacity = '0.5';
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+            document.querySelector('.form-container').style.opacity = '1';
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function() {
+            setupRealTimeValidation();
+            resetValidationStates();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ParkEase - Smart Parking Made Simple</title>
+    <link rel="stylesheet" href="../assets/css/welcome.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">🚗 ParkEase</div>
+            <ul class="nav-menu">
+                <li class="nav-item"><a href="#home">Home</a></li>
+                <li class="nav-item"><a href="#about">About Us</a></li>
+                <li class="nav-item"><a href="#contact">Contact</a></li>
+                <li class="nav-item"><a href="#why-us">Why Us</a></li>
+                <li class="nav-item"><a href="#" class="login-btn" onclick="openLogin()">Login</a></li>
+                <li><a href="admin.html" class="login-btn">Log in as Admin</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <section id="home" class="hero">
+        <div class="floating-cars">
+            <div class="car">🚗</div>
+            <div class="car">🚙</div>
+            <div class="car">🚕</div>
+        </div>
+        <div class="hero-content">
+            <h1>Never Circle for Parking Again</h1>
+            <p>Find, reserve, and pay for parking spots instantly. Save time, reduce stress, and park with confidence in the city.</p>
+            <div class="cta-buttons">
+                <a href="#" class="cta-btn primary" onclick="openLogin()">Start Parking Smart</a>
+                <a href="#about" class="cta-btn">Learn More</a>
+                <a href="admin.html" class="cta-btn">Log in as Admin</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="section">
+        <h2 class="section-title animate-on-scroll">About ParkEase</h2>
+        <div class="stats-section animate-on-scroll">
+            <p style="color: white; font-size: 1.2rem; margin-bottom: 2rem;">
+                We're revolutionizing urban parking with smart technology that connects drivers to available spaces in real-time. Our mission is to eliminate the frustration of finding parking while reducing traffic congestion and emissions.
+            </p>
+            <div class="stats-grid">
+                <div class="stat-item"><span class="stat-number">50K+</span><span>Happy Users</span></div>
+                <div class="stat-item"><span class="stat-number">1M+</span><span>Successful Bookings</span></div>
+                <div class="stat-item"><span class="stat-number">500+</span><span>Partner Locations</span></div>
+                <div class="stat-item"><span class="stat-number">30%</span><span>Time Saved</span></div>
+            </div>
+        </div>
+    </section>
+
+    <section id="why-us" class="section">
+        <h2 class="section-title animate-on-scroll">Why Choose ParkEase?</h2>
+        <div class="features-grid">
+            <div class="feature-card animate-on-scroll"><span class="feature-icon">⚡</span><h3>Instant Booking</h3><p>Reserve your parking spot in seconds. No more driving around looking for available spaces.</p></div>
+            <div class="feature-card animate-on-scroll"><span class="feature-icon">💰</span><h3>Best Prices</h3><p>Compare prices across multiple locations and save up to 60% on parking fees.</p></div>
+            <div class="feature-card animate-on-scroll"><span class="feature-icon">🛡️</span><h3>Guaranteed Spot</h3><p>Your reserved spot is guaranteed. No surprises, no disappointments.</p></div>
+            <div class="feature-card animate-on-scroll"><span class="feature-icon">📱</span><h3>Mobile First</h3><p>Seamless mobile experience with GPS navigation to your reserved spot.</p></div>
+            <div class="feature-card animate-on-scroll"><span class="feature-icon">🔒</span><h3>Secure Payments</h3><p>Safe and secure payment processing with multiple payment options.</p></div>
+            <div class="feature-card animate-on-scroll"><span class="feature-icon">🌍</span><h3>Eco-Friendly</h3><p>Reduce emissions by eliminating unnecessary driving while searching for parking.</p></div>
+        </div>
+    </section>
+
+    <section id="contact" class="section">
+        <h2 class="section-title animate-on-scroll">Get in Touch</h2>
+        <div class="contact-form animate-on-scroll">
+            <form>
+                <div class="form-group"><input type="text" placeholder="Your Name" required></div>
+                <div class="form-group"><input type="email" placeholder="Your Email" required></div>
+                <div class="form-group"><input type="text" placeholder="Subject" required></div>
+                <div class="form-group"><textarea rows="5" placeholder="Your Message" required></textarea></div>
+                <button type="submit" class="submit-btn">Send Message</button>
+            </form>
+        </div>
+    </section>
+
+    <script src="../assets/js/welcome.js"></script>
+</body>
+</html>

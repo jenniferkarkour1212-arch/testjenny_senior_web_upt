@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .info { background-color: #d1ecf1; border-color: #bee5eb; }
+        button { padding: 10px 15px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 3px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Admin Dashboard Debug Test</h1>
+    
+    <div class="test-section info">
+        <h3>📋 Test Instructions</h3>
+        <p>This page will help identify why the admin dashboard isn't working. Click the buttons below to test each component.</p>
+    </div>
+
+    <div class="test-section">
+        <h3>1. 🗄️ Database Connection Test</h3>
+        <button onclick="testDatabaseConnection()">Test Database Connection</button>
+        <div id="db-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>2. 🔐 Admin Login Test</h3>
+        <button onclick="testAdminLogin()">Test Admin Login</button>
+        <div id="login-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>3. 🌐 API Endpoint Test</h3>
+        <button onclick="testAPIEndpoints()">Test API Endpoints</button>
+        <div id="api-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>4. 🚀 Full Dashboard Test</h3>
+        <button onclick="testFullDashboard()">Test Full Dashboard</button>
+        <div id="dashboard-result"></div>
+    </div>
+
+    <div class="test-section">
+        <h3>5. 📊 Browser Console Check</h3>
+        <button onclick="checkConsoleErrors()">Check Console Errors</button>
+        <div id="console-result"></div>
+    </div>
+
+    <script>
+        const API_BASE = '../php/admin_api.php';
+        
+        function showResult(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            element.innerHTML = `<div class="${type}">${message}</div>`;
+        }
+
+        async function testDatabaseConnection() {
+            showResult('db-result', 'Testing database connection...', 'info');
+            
+            try {
+                const response = await fetch('../php/test_connection.php');
+                const result = await response.text();
+                
+                if (response.ok) {
+                    showResult('db-result', `<h4>✅ Database Connection Successful</h4><pre>${result}</pre>`, 'success');
+                } else {
+                    showResult('db-result', `<h4>❌ Database Connection Failed</h4><pre>${result}</pre>`, 'error');
+                }
+            } catch (error) {
+                showResult('db-result', `<h4>❌ Database Connection Error</h4><p>${error.message}</p>`, 'error');
+            }
+        }
+
+        async function testAdminLogin() {
+            showResult('login-result', 'Testing admin login...', 'info');
+            
+            try {
+                const loginData = {
+                    email: 'admin33@gmail.com',
+                    password: 'admin123'
+                };
+
+                const response = await fetch(`${API_BASE}?action=login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(loginData)
+                });
+
+                const result = await response.text();
+                
+                if (response.ok) {
+                    try {
+                        const jsonResult = JSON.parse(result);
+                        showResult('login-result', `<h4>✅ Admin Login Successful</h4><pre>${JSON.stringify(jsonResult, null, 2)}</pre>`, 'success');
+                    } catch (parseError) {
+                        showResult('login-result', `<h4>⚠️ Login Response (Not JSON)</h4><pre>${result}</pre>`, 'info');
+                    }
+                } else {
+                    showResult('login-result', `<h4>❌ Admin Login Failed</h4><pre>${result}</pre>`, 'error');
+                }
+            } catch (error) {
+                showResult('login-result', `<h4>❌ Admin Login Error</h4><p>${error.message}</p>`, 'error');
+            }
+        }
+
+        async function testAPIEndpoints() {
+            showResult('api-result', 'Testing API endpoints...', 'info');
+            
+            const endpoints = [
+                { action: 'admins', method: 'GET' },
+                { action: 'users', method: 'GET' },
+                { action: 'reservations', method: 'GET' },
+                { action: 'parking_spots', method: 'GET' }
+            ];
+
+            let results = '';
+            
+            for (const endpoint of endpoints) {
+                try {
+                    const response = await fetch(`${API_BASE}?action=${endpoint.action}`, {
+                        method: endpoint.method
+                    });
+                    
+                    const result = await response.text();
+                    
+                    if (response.ok) {
+                        results += `<p><strong>✅ ${endpoint.action}:</strong> Working</p>`;
+                    } else {
+                        results += `<p><strong>❌ ${endpoint.action}:</strong> Failed - ${response.status}</p>`;
+                    }
+                } catch (error) {
+                    results += `<p><strong>❌ ${endpoint.action}:</strong> Error - ${error.message}</p>`;
+                }
+            }
+            
+            showResult('api-result', `<h4>API Endpoints Test Results</h4>${results}`, 'info');
+        }
+
+        async function testFullDashboard() {
+            showResult('dashboard-result', 'Testing full dashboard functionality...', 'info');
+            
+            try {
+                // Test login first
+                const loginData = {
+                    email: 'admin33@gmail.com',
+                    password: 'admin123'
+                };
+
+                const loginResponse = await fetch(`${API_BASE}?action=login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(loginData)
+                });
+
+                if (!loginResponse.ok) {
+                    showResult('dashboard-result', '<h4>❌ Dashboard Test Failed</h4><p>Cannot login as admin</p>', 'error');
+                    return;
+                }
+
+                const adminData = await loginResponse.json();
+                let results = `<h4>✅ Dashboard Test Results</h4>`;
+                results += `<p><strong>Admin Login:</strong> Success as ${adminData.name} (${adminData.role})</p>`;
+
+                // Test dashboard data loading
+                try {
+                    const adminsResponse = await fetch(`${API_BASE}?action=admins`);
+                    if (adminsResponse.ok) {
+                        results += `<p><strong>Admins Data:</strong> ✅ Loaded</p>`;
+                    } else {
+                        results += `<p><strong>Admins Data:</strong> ❌ Failed</p>`;
+                    }
+                } catch (error) {
+                    results += `<p><strong>Admins Data:</strong> ❌ Error</p>`;
+                }
+
+                try {
+                    const usersResponse = await fetch(`${API_BASE}?action=users`);
+                    if (usersResponse.ok) {
+                        results += `<p><strong>Users Data:</strong> ✅ Loaded</p>`;
+                    } else {
+                        results += `<p><strong>Users Data:</strong> ❌ Failed</p>`;
+                    }
+                } catch (error) {
+                    results += `<p><strong>Users Data:</strong> ❌ Error</p>`;
+                }
+
+                showResult('dashboard-result', results, 'success');
+
+            } catch (error) {
+                showResult('dashboard-result', `<h4>❌ Dashboard Test Error</h4><p>${error.message}</p>`, 'error');
+            }
+        }
+
+        function checkConsoleErrors() {
+            showResult('console-result', '<h4>📊 Console Check</h4><p>Please open your browser\'s Developer Tools (F12) and check the Console tab for any JavaScript errors.</p><p>Common issues to look for:</p><ul><li>Network errors (404, 500)</li><li>JavaScript syntax errors</li><li>CORS issues</li><li>Database connection errors</li></ul>', 'info');
+        }
+
+        // Auto-run basic tests on page load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                testDatabaseConnection();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ParkSpace Admin</title>
+      <link rel="stylesheet" href="../assets/css/admin.css">
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>🔐 ParkSpace Admin</h1>
+      <p class="muted">Sign in as administrator. Super admins can add and manage other admins.</p>
+    </div>
+
+    <!-- LOGIN PANEL -->
+    <div class="card" id="login-panel">
+      <form id="admin-login-form" class="grid grid-2">
+        <div>
+          <label>Email</label>
+          <input type="email" id="admin-email" placeholder="admin@email.com" required />
+        </div>
+        <div>
+          <label>Password</label>
+          <input type="password" id="admin-password" placeholder="••••••••" required />
+        </div>
+        <div class="center">
+          <button type="submit" style="min-width:180px">Log in as Admin</button>
+        </div>
+        <div class="center">
+          <a class="link" href="welcome.html">← Back to Welcome</a>
+        </div>
+      </form>
+      <div id="login-message"></div>
+    </div>
+
+    <!-- DASHBOARD MENU -->
+    <div class="card" id="dashboard-menu" style="display:none">
+      <h2>⚙️ Admin Dashboard</h2>
+      <p class="note">Choose what you want to manage:</p>
+      <div class="menu-buttons">
+        <button onclick="showParkingPanel()">🅿️ Manage Parking</button>
+        <button onclick="showUsersPanel()">👥 Manage Users</button>
+        <button onclick="showAdminPanel()">🔑 Manage Admins</button>
+        <button onclick="showReservationsPanel()">📋 View Reservations</button>
+        <button onclick="window.location.href='map.html'">🗺️ View Map</button>
+      </div>
+      <div class="center" style="margin-top:16px">
+        <button class="btn-ghost" id="logout">Logout</button>
+      </div>
+    </div>
+
+    <!-- MANAGEMENT PANEL: ADMINS -->
+    <div class="card" id="manage-admins-panel" style="display:none">
+      <div class="toolbar">
+        <div>
+          <strong id="whoami"></strong>
+          <div class="note">Manage administrator accounts</div>
+        </div>
+        <div>
+          <button class="btn-ghost" onclick="backToDashboard()">⬅️ Back</button>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card" style="margin:0">
+          <h3>Add an Admin</h3>
+          <form id="add-admin-form" class="grid">
+            <div><label>Full name</label><input id="new-name" required placeholder="Jane Admin"></div>
+            <div><label>Email</label><input id="new-email" required type="email" placeholder="jane@parkspace.com"></div>
+            <div><label>Password</label><input id="new-pass" required type="text" placeholder="Set a password"></div>
+            <div>
+              <label>Role</label>
+              <select id="new-role">
+                <option value="admin">Admin</option>
+                <option value="superAdmin">Super Admin</option>
+              </select>
+            </div>
+            <div class="center"><button type="submit">➕ Add Admin</button></div>
+          </form>
+          <div id="add-admin-message"></div>
+        </div>
+
+        <div class="card" style="margin:0">
+          <h3>Admins</h3>
+          <div class="note" style="margin-bottom:16px">Toggle status, change role, or remove.</div>
+          <div class="table-container">
+            <div id="admins-table"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MANAGEMENT PANEL: USERS -->
+    <div class="card" id="manage-users-panel" style="display:none">
+      <div class="toolbar">
+        <div>
+          <h2>👥 Manage Users</h2>
+          <div class="note">View and manage registered users</div>
+        </div>
+        <div>
+          <button class="btn-ghost" onclick="backToDashboard()">⬅️ Back</button>
+        </div>
+      </div>
+      <div class="table-container">
+        <div id="users-table"></div>
+      </div>
+    </div>
+
+    <!-- RESERVATIONS PANEL -->
+    <div class="card" id="reservations-panel" style="display:none">
+      <div class="toolbar">
+        <div>
+          <h2>📋 Parking Reservations Archive</h2>
+          <div class="note">Historical parking data and current reservations</div>
+        </div>
+        <div>
+          <button class="btn-ghost" onclick="backToDashboard()">⬅️ Back</button>
+        </div>
+      </div>
+      <div class="table-container">
+        <div id="reservations-table"></div>
+      </div>
+    </div>
+
+    <!-- PARKING SPOTS PANEL -->
+    <div class="card" id="parking-panel" style="display:none">
+      <div class="toolbar">
+        <div>
+          <h2>🅿️ Manage Parking Spots</h2>
+          <div class="note">View and manage parking spot status, rates, and types</div>
+        </div>
+        <div>
+          <button class="btn-ghost" onclick="backToDashboard()">⬅️ Back</button>
+        </div>
+      </div>
+      <div class="table-container">
+        <div id="parking-table"></div>
+      </div>
+    </div>
+  </div>
+
+      <script src="../assets/js/admin.js" defer></script>
+</body>
+</html>

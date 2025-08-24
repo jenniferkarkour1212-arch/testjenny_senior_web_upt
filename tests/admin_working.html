@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Working Admin Dashboard</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f5f5f5; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .card { background: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        button { background: #007bff; color: white; padding: 12px 24px; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background: #0056b3; }
+        .message { margin-top: 15px; padding: 10px; border-radius: 4px; }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .dashboard { display: none; }
+        .menu-buttons { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px; }
+        .menu-btn { background: #28a745; padding: 15px; text-align: center; border-radius: 8px; color: white; text-decoration: none; }
+        .menu-btn:hover { background: #218838; }
+        .panel { display: none; background: #f8f9fa; padding: 15px; border-radius: 4px; margin-top: 15px; }
+        .back-btn { background: #6c757d; margin-bottom: 15px; }
+        .back-btn:hover { background: #5a6268; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>🔐 Admin Dashboard</h1>
+            <p>Sign in to access the admin panel</p>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <div class="card" id="login-form">
+            <h2>Login</h2>
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" placeholder="Enter your email">
+            </div>
+            <div class="form-group">
+                <label for="password">Password:</label>
+                <input type="password" id="password" placeholder="Enter your password">
+            </div>
+            <button onclick="login()">Login</button>
+            <div id="message"></div>
+        </div>
+
+        <!-- DASHBOARD MENU -->
+        <div class="card dashboard" id="dashboard-menu">
+            <h2>⚙️ Admin Dashboard</h2>
+            <p>Welcome! Choose what you want to manage:</p>
+            <div class="menu-buttons">
+                <a href="#" class="menu-btn" onclick="showPanel('parking-panel')">🅿️ Manage Parking</a>
+                <a href="#" class="menu-btn" onclick="showPanel('users-panel')">👥 Manage Users</a>
+                <a href="#" class="menu-btn" onclick="showPanel('admins-panel')">🔑 Manage Admins</a>
+                <a href="#" class="menu-btn" onclick="showPanel('reservations-panel')">📋 View Reservations</a>
+            </div>
+            <div style="margin-top: 20px;">
+                <button onclick="logout()" style="background: #dc3545;">Logout</button>
+            </div>
+        </div>
+
+        <!-- PARKING PANEL -->
+        <div class="card panel" id="parking-panel">
+            <button class="back-btn" onclick="backToDashboard()">⬅️ Back to Dashboard</button>
+            <h2>🅿️ Manage Parking Spots</h2>
+            <p>Here you can manage parking spots, rates, and availability.</p>
+            <div id="parking-content">
+                <p>Sample parking spots will be loaded here...</p>
+            </div>
+        </div>
+
+        <!-- USERS PANEL -->
+        <div class="card panel" id="users-panel">
+            <button class="back-btn" onclick="backToDashboard()">⬅️ Back to Dashboard</button>
+            <h2>👥 Manage Users</h2>
+            <p>View and manage registered users.</p>
+            <div id="users-content">
+                <p>User list will be loaded here...</p>
+            </div>
+        </div>
+
+        <!-- ADMINS PANEL -->
+        <div class="card panel" id="admins-panel">
+            <button class="back-btn" onclick="backToDashboard()">⬅️ Back to Dashboard</button>
+            <h2>🔑 Manage Admins</h2>
+            <p>Manage administrator accounts.</p>
+            <div id="admins-content">
+                <p>Admin list will be loaded here...</p>
+            </div>
+        </div>
+
+        <!-- RESERVATIONS PANEL -->
+        <div class="card panel" id="reservations-panel">
+            <button class="back-btn" onclick="backToDashboard()">⬅️ Back to Dashboard</button>
+            <h2>📋 View Reservations</h2>
+            <p>View parking reservations and history.</p>
+            <div id="reservations-content">
+                <p>Reservations will be loaded here...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Admin credentials (matching your database)
+        const admins = [
+            { email: 'admin33@gmail.com', password: 'admin123', name: 'Super Administrator', role: 'superAdmin' },
+            { email: 'jenny22@gmail.com', password: 'jenny12', name: 'jenny', role: 'admin' },
+            { email: 'jen@jen.com', password: 'jennyyy123', name: 'jen', role: 'admin' },
+            { email: 'jennyy@gmail.com', password: 'JoelleJenny', name: 'jennyy', role: 'admin' }
+        ];
+
+        let currentUser = null;
+
+        function showMessage(message, type) {
+            const msgDiv = document.getElementById('message');
+            msgDiv.innerHTML = `<div class="${type}">${message}</div>`;
+            setTimeout(() => msgDiv.innerHTML = '', 5000);
+        }
+
+        function login() {
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            console.log('Login attempt:', email, password);
+
+            if (!email || !password) {
+                showMessage('Please enter both email and password', 'error');
+                return;
+            }
+
+            // Check credentials
+            const admin = admins.find(a => 
+                a.email.toLowerCase() === email.toLowerCase() && 
+                a.password === password
+            );
+
+            console.log('Found admin:', admin);
+
+            if (admin) {
+                console.log('Login successful!');
+                currentUser = admin;
+                showMessage(`Welcome ${admin.name}!`, 'success');
+                
+                // Hide login, show dashboard
+                document.getElementById('login-form').style.display = 'none';
+                document.getElementById('dashboard-menu').style.display = 'block';
+                
+                // Load sample data
+                loadSampleData();
+            } else {
+                console.log('Login failed');
+                showMessage('Invalid email or password', 'error');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('login-form').style.display = 'block';
+            document.getElementById('dashboard-menu').style.display = 'none';
+            hideAllPanels();
+            document.getElementById('email').value = '';
+            document.getElementById('password').value = '';
+            document.getElementById('message').innerHTML = '';
+        }
+
+        function showPanel(panelId) {
+            hideAllPanels();
+            document.getElementById(panelId).style.display = 'block';
+        }
+
+        function hideAllPanels() {
+            const panels = ['parking-panel', 'users-panel', 'admins-panel', 'reservations-panel'];
+            panels.forEach(panel => {
+                document.getElementById(panel).style.display = 'none';
+            });
+        }
+
+        function backToDashboard() {
+            hideAllPanels();
+        }
+
+        function loadSampleData() {
+            // Load parking spots
+            const parkingContent = document.getElementById('parking-content');
+            parkingContent.innerHTML = `
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: #f8f9fa;">
+                            <th style="padding: 10px; border: 1px solid #ddd;">Spot</th>
+                            <th style="padding: 10px; border: 1px solid #ddd;">Status</th>
+                            <th style="padding: 10px; border: 1px solid #ddd;">Type</th>
+                            <th style="padding: 10px; border: 1px solid #ddd;">Rate</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td style="padding: 10px; border: 1px solid #ddd;">A01</td><td style="padding: 10px; border: 1px solid #ddd;">Available</td><td style="padding: 10px; border: 1px solid #ddd;">Regular</td><td style="padding: 10px; border: 1px solid #ddd;">$5/hr</td></tr>
+                        <tr><td style="padding: 10px; border: 1px solid #ddd;">A02</td><td style="padding: 10px; border: 1px solid #ddd;">Occupied</td><td style="padding: 10px; border: 1px solid #ddd;">Premium</td><td style="padding: 10px; border: 1px solid #ddd;">$10/hr</td></tr>
+                        <tr><td style="padding: 10px; border: 1px solid #ddd;">A03</td><td style="padding: 10px; border: 1px solid #ddd;">Available</td><td style="padding: 10px; border: 1px solid #ddd;">Regular</td><td style="padding: 10px; border: 1px solid #ddd;">$5/hr</td></tr>
+                    </tbody>
+                </table>
+            `;
+
+            // Load users
+            const usersContent = document.getElementById('users-content');
+            usersContent.innerHTML = `
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: #f8f9fa;">
+                            <th style="padding: 10px; border: 1px solid #ddd;">Name</th>
+                            <th style="padding: 10px; border: 1px solid #ddd;">Email</th>
+                            <th style="padding: 10px; border: 1px solid #ddd;">Phone</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td style="padding: 10px; border: 1px solid #ddd;">John Doe</td><td style="padding: 10px; border: 1px solid #ddd;">john@example.com</td><td style="padding: 10px; border: 1px solid #ddd;">+1234567890</td></tr>
+                        <tr><td style="padding: 10px; border: 1px solid #ddd;">Jane Smith</td><td style="padding: 10px; border: 1px solid #ddd;">jane@example.com</td><td style="padding: 10px; border: 1px solid #ddd;">+1234567891</td></tr>
+                    </tbody>
+                </table>
+            `;
+
+            // Load admins
+            const adminsContent = document.getElementById('admins-content');
+            adminsContent.innerHTML = `
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: #f8f9fa;">
+                            <th style="padding: 10px; border: 1px solid #ddd;">Name</th>
+                            <th style="padding: 10px; border: 1px solid #ddd;">Email</th>
+                            <th style="padding: 10px; border: 1px solid #ddd;">Role</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${admins.map(admin => `
+                            <tr>
+                                <td style="padding: 10px; border: 1px solid #ddd;">${admin.name}</td>
+                                <td style="padding: 10px; border: 1px solid #ddd;">${admin.email}</td>
+                                <td style="padding: 10px; border: 1px solid #ddd;">${admin.role}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+
+            // Load reservations
+            const reservationsContent = document.getElementById('reservations-content');
+            reservationsContent.innerHTML = `
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: #f8f9fa;">
+                            <th style="padding: 10px; border: 1px solid #ddd;">Spot</th>
+                            <th style="padding: 10px; border: 1px solid #ddd;">User</th>
+                            <th style="padding: 10px; border: 1px solid #ddd;">Start Time</th>
+                            <th style="padding: 10px; border: 1px solid #ddd;">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td style="padding: 10px; border: 1px solid #ddd;">A02</td><td style="padding: 10px; border: 1px solid #ddd;">John Doe</td><td style="padding: 10px; border: 1px solid #ddd;">2024-01-15 10:00</td><td style="padding: 10px; border: 1px solid #ddd;">Active</td></tr>
+                        <tr><td style="padding: 10px; border: 1px solid #ddd;">A05</td><td style="padding: 10px; border: 1px solid #ddd;">Jane Smith</td><td style="padding: 10px; border: 1px solid #ddd;">2024-01-15 14:00</td><td style="padding: 10px; border: 1px solid #ddd;">Completed</td></tr>
+                    </tbody>
+                </table>
+            `;
+        }
+
+        // Allow Enter key to submit login
+        document.getElementById('password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                login();
+            }
+        });
+
+        console.log('Working admin dashboard loaded successfully!');
+    </script>
+</body>
+</html>
